@@ -1,0 +1,6 @@
+FROM debian 
+
+RUN apt update -y && apt upgrade -y
+RUN apt install iproute2 -y
+
+CMD ["bash"]

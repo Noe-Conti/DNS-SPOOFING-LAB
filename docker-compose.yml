@@ -1,0 +1,97 @@
+services: 
+
+  #Infra réseau
+  router:
+    hostname: router
+    tty: true
+    image: debian
+    cap_add:
+      - NET_ADMIN #Donne controle admin du réseau au conteneur
+    sysctls:
+      - net.ipv4.ip_forward=1 #Active l'option de forwarding pour émuler un routeur
+    networks:
+      lan:
+        ipv4_address: 192.168.1.1
+      dmz: 
+        ipv4_address: 192.168.100.1
+  
+  client: 
+    hostname: client
+    build:
+      context: ./client
+      dockerfile: dockerfile
+    networks:
+      lan:
+        ipv4_address: 192.168.1.50
+    tty: true
+    cap_add:
+      - NET_ADMIN
+
+  #serveurs FTP pour tout garder en CLI
+  ftp_server: 
+    hostname: ftp_server
+    tty: true
+    restart: always
+    build:
+      context: ./ftp_server
+      dockerfile: dockerfile
+    networks:
+      dmz:
+        ipv4_address: 192.168.100.253
+    cap_add:
+      - NET_ADMIN #Donne controle admin du réseau au conteneur
+
+  false_ftp_server:
+    hostname: false_ftp_server
+    tty: true
+    networks:
+      dmz:
+        ipv4_address: 192.168.100.100
+    build: 
+      context: ./false_ftp_server
+      dockerfile: dockerfile
+    cap_add:
+      - NET_ADMIN #Donne controle admin du réseau au conteneur
+
+  #Serveurs DNS
+  dns-server:
+    hostname: dns_server
+    tty: true
+    build:
+      context: ./dns-server
+      dockerfile: dockerfile
+    networks:
+      dmz:
+        ipv4_address: 192.168.100.252
+    cap_add:
+      - NET_ADMIN #Donne controle admin du réseau au conteneur
+
+  intruder-scapy:
+    hostname: intruder
+    tty: true
+    build: 
+      context: ./intruder-scapy
+      dockerfile: dockerfile
+    sysctls:
+      - net.ipv4.ip_forward=1
+    networks:
+      lan:
+        ipv4_address: 192.168.1.101
+      # dmz:
+      #   ipv4_address: 192.168.100.101
+    cap_add:
+      - NET_ADMIN #Donne controle admin du réseau au conteneur
+
+
+#Configs réseau
+networks:
+  lan: 
+    ipam:
+      config:
+        - subnet: 192.168.1.0/24
+          gateway: 192.168.1.200 #On la définie sur une IP neutre pour ne pas rencontrer de conflits
+  dmz:
+    ipam:
+      config:
+        - subnet: 192.168.100.0/24
+          gateway: 192.168.100.201

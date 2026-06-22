@@ -1,0 +1,16 @@
+FROM debian
+
+RUN apt update && apt upgrade
+RUN apt install python3 -y
+RUN apt install python3-scapy -y
+RUN apt install iproute2 -y
+RUN apt install nano -y
+RUN apt install python3-getmac -y
+RUN apt install iptables -y
+
+COPY arppoisoning.py .
+COPY false_dns_response.py .
+
+
+#Le iptables -I FORWARD -p udp --dport 53 -j DROP permet de forward tout, sauf les requêtes DNS pour en avoir le contrôle total.
+ENTRYPOINT [ "/bin/bash", "-c", "ip route replace default via 192.168.1.1 && iptables -I FORWARD -p udp --dport 53 -j DROP && exec scapy" ]

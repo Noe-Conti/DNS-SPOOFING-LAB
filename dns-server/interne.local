@@ -1,0 +1,12 @@
+; BIND data file for interne.local
+$TTL    604800
+@       IN      SOA     dns-server.interne. noeconti.interne. (
+                              1         ; Serial
+                         604800         ; Refresh
+                          86400         ; Retry
+                        2419200         ; Expire
+                         604800 )       ; Negative Cache TTL
+;
+@       IN      NS      dns-server.interne.
+ftp-server      IN      A       192.168.100.253
+dns-server      IN      A       192.168.100.252

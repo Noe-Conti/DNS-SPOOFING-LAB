@@ -1,0 +1,6 @@
+zone "interne" {
+    type master;
+    file "/etc/bind/interne.local";
+    allow-update {none;};
+};
+
